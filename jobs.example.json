@@ -1,0 +1,103 @@
+{
+  "jobs": [
+    {
+      "name": "customers_csv",
+      "source": {
+        "type": "csv",
+        "path": "./data/customers.csv",
+        "delimiter": ","
+      },
+      "target": {
+        "host": "${REDSHIFT_HOST}",
+        "port": 5439,
+        "database": "${REDSHIFT_DATABASE}",
+        "user": "${REDSHIFT_USER}",
+        "password": "${REDSHIFT_PASSWORD}",
+        "schema": "public",
+        "table": "customers",
+        "columns": ["customer_id", "name", "email"],
+        "truncate": false,
+        "batch_size": 500
+      }
+    },
+    {
+      "name": "orders_sql_server",
+      "source": {
+        "type": "sqlserver",
+        "host": "${SQLSERVER_HOST}",
+        "port": 1433,
+        "database": "${SQLSERVER_DATABASE}",
+        "user": "${SQLSERVER_USER}",
+        "password": "${SQLSERVER_PASSWORD}",
+        "query": "SELECT order_id, customer_id, amount FROM dbo.orders"
+      },
+      "target": {
+        "host": "${REDSHIFT_HOST}",
+        "database": "${REDSHIFT_DATABASE}",
+        "user": "${REDSHIFT_USER}",
+        "password": "${REDSHIFT_PASSWORD}",
+        "schema": "public",
+        "table": "orders",
+        "columns": ["order_id", "customer_id", "amount"],
+        "truncate": false,
+        "batch_size": 1000
+      }
+    },
+    {
+      "name": "products_api",
+      "source": {
+        "type": "api",
+        "url": "https://api.example.com/v1/products",
+        "token": "${API_TOKEN}",
+        "data_path": "data",
+        "timeout_seconds": 30
+      },
+      "target": {
+        "host": "${REDSHIFT_HOST}",
+        "database": "${REDSHIFT_DATABASE}",
+        "user": "${REDSHIFT_USER}",
+        "password": "${REDSHIFT_PASSWORD}",
+        "schema": "public",
+        "table": "products",
+        "columns": ["product_id", "name", "price"],
+        "truncate": false
+      }
+    },
+    {
+      "name": "api_metadata_driven",
+      "source": {
+        "type": "api",
+        "metadata_url": "https://api.example.com/v1/metadata",
+        "metadata_data_path": "data",
+        "url": "https://api.example.com/v1/{table_name}",
+        "data_path": "data",
+        "token": "${API_TOKEN}",
+        "truncate": false,
+        "batch_size": 500
+      },
+      "target": {
+        "host": "${REDSHIFT_HOST}",
+        "database": "${REDSHIFT_DATABASE}",
+        "user": "${REDSHIFT_USER}",
+        "password": "${REDSHIFT_PASSWORD}",
+        "metadata_schema": "public"
+      }
+    },
+    {
+      "name": "centralized_registry",
+      "source": {
+        "type": "metadata",
+        "metadata_schema": "public",
+        "metadata_table": "etl_table_metadata",
+        "column_metadata_table": "etl_column_metadata"
+      },
+      "target": {
+        "host": "${REDSHIFT_HOST}",
+        "database": "${REDSHIFT_DATABASE}",
+        "user": "${REDSHIFT_USER}",
+        "password": "${REDSHIFT_PASSWORD}",
+        "port": 5439
+      }
+    }
+  ]
+}

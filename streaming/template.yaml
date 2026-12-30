@@ -1,0 +1,117 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: MSK/Spark/Lambda schema validation and Redshift loading
+
+Parameters:
+  MskClusterArn:
+    Type: String
+  KafkaTopic:
+    Type: String
+    Default: employee
+  TopicTableMap:
+    Type: String
+    Default: '{"employee":"employee"}'
+  RedshiftDatabase:
+    Type: String
+  RedshiftSecretArn:
+    Type: String
+  RedshiftIamRole:
+    Type: String
+  MskSubnetIds:
+    Type: CommaDelimitedList
+  MskSecurityGroupIds:
+    Type: CommaDelimitedList
+
+Resources:
+  StagingBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${AWS::StackName}-phenom-streaming-${AWS::AccountId}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  InvalidBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  SchemaLoaderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: schema_loader.handler
+      CodeUri: lambda/
+      Timeout: 300
+      MemorySize: 1024
+      VpcConfig:
+        SubnetIds: !Ref MskSubnetIds
+        SecurityGroupIds: !Ref MskSecurityGroupIds
+      Environment:
+        Variables:
+          REDSHIFT_DATABASE: !Ref RedshiftDatabase
+          REDSHIFT_SECRET_ARN: !Ref RedshiftSecretArn
+          REDSHIFT_IAM_ROLE: !Ref RedshiftIamRole
+          METADATA_SCHEMA: public
+          TARGET_SCHEMA: public
+          TOPIC_TABLE_MAP: !Ref TopicTableMap
+          DLQ_BUCKET: !Ref InvalidBucket
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Sub '${AWS::StackName}-phenom-streaming-${AWS::AccountId}'
+        - S3WritePolicy:
+            BucketName: !Sub '${AWS::StackName}-phenom-streaming-${AWS::AccountId}'
+        - S3WritePolicy:
+            BucketName: !Ref InvalidBucket
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref RedshiftSecretArn
+        - Statement:
+            Effect: Allow
+            Action:
+              - redshift-data:ExecuteStatement
+              - redshift-data:BatchExecuteStatement
+              - redshift-data:DescribeStatement
+              - redshift-data:GetStatementResult
+            Resource: '*'
+        - Statement:
+            Effect: Allow
+            Action:
+              - kafka:DescribeCluster
+              - kafka:DescribeClusterV2
+              - kafka:GetBootstrapBrokers
+            Resource: !Ref MskClusterArn
+      Events:
+        StagingJson:
+          Type: S3
+          Properties:
+            Bucket: !Ref StagingBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: raw/
+        MskTopic:
+          Type: MSK
+          Properties:
+            StartingPosition: LATEST
+            Stream: !Ref MskClusterArn
+            Topics:
+              - !Ref KafkaTopic
+            SourceAccessConfigurations:
+              - Type: VPC_SUBNET
+                URI: !Select [0, !Ref MskSubnetIds]
+              - Type: VPC_SECURITY_GROUP
+                URI: !Select [0, !Ref MskSecurityGroupIds]
+
+Outputs:
+  StagingBucketName:
+    Value: !Ref StagingBucket
+  InvalidBucketName:
+    Value: !Ref InvalidBucket

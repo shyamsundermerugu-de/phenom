@@ -1,0 +1,66 @@
+[
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine",
+    "column_name": "business_id",
+    "data_type": "BIGINT",
+    "ordinal_position": 1,
+    "nullable": false
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine",
+    "column_name": "name",
+    "data_type": "VARCHAR(256)",
+    "ordinal_position": 2,
+    "nullable": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine_1",
+    "column_name": "business_id",
+    "data_type": "BIGINT",
+    "ordinal_position": 1,
+    "nullable": false
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine_1",
+    "column_name": "name",
+    "data_type": "VARCHAR(256)",
+    "ordinal_position": 2,
+    "nullable": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight",
+    "column_name": "business_id",
+    "data_type": "BIGINT",
+    "ordinal_position": 1,
+    "nullable": false
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight",
+    "column_name": "name",
+    "data_type": "VARCHAR(256)",
+    "ordinal_position": 2,
+    "nullable": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine_stream",
+    "column_name": "business_id",
+    "data_type": "BIGINT",
+    "ordinal_position": 1,
+    "nullable": false
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine_stream",
+    "column_name": "name",
+    "data_type": "VARCHAR(256)",
+    "ordinal_position": 2,
+    "nullable": true
+  }
+]

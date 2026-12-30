@@ -1,0 +1,7 @@
+{
+  "bundle_v1": {
+    "source": ["spark.table@1.0.0", "spark.file@1.0.0"],
+    "destination": ["delta.table@1.0.0"],
+    "rule": ["dq.not_null@1.0.0", "dq.unique@1.0.0", "dq.range@1.0.0", "dq.allowed_values@1.0.0"]
+  }
+}

@@ -1,0 +1,10 @@
+command: ["streamlit", "run", "app.py"]
+env:
+  - name: REGISTRY_MODE
+    value: "databricks"
+  - name: REGISTRY_CATALOG
+    value: "coredevv"
+  - name: REGISTRY_SCHEMA
+    value: "metadata_v2"
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: "sql-warehouse"
