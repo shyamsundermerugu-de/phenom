@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phenom-redshift-etl"
+version = "0.1.0"
+description = "CSV, SQL Server, and API data ingestion for Amazon Redshift"
+requires-python = ">=3.10"
+dependencies = [
+    "psycopg[binary]>=3.1",
+    "pyodbc>=5.0",
+    "requests>=2.31",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "kafka-python>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+oracle = ["oracledb>=2.0"]
+
+[project.scripts]
+phenom-etl = "phenom_etl.cli:main"
+phenom-ui = "phenom_etl.ui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["phenom_etl*"]

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redshift Data Entry</title>
+  <style>
+    :root { font-family: Arial, sans-serif; color: #172033; background: #f4f7fb; }
+    body { margin: 0; }
+    main { max-width: 760px; margin: 48px auto; padding: 32px; background: white; border-radius: 12px; box-shadow: 0 8px 28px rgba(23,32,51,.08); }
+    h1 { margin-top: 0; }
+    .meta { color: #65758b; margin-bottom: 24px; }
+    form { display: grid; grid-template-columns: 220px 1fr; gap: 16px 20px; align-items: center; }
+    label { font-weight: 700; }
+    input { box-sizing: border-box; width: 100%; min-height: 42px; border: 1px solid #bdc7d5; border-radius: 8px; padding: 8px 10px; }
+    input[type="checkbox"] { width: 20px; min-height: 20px; }
+    .required { color: #b42318; }
+    .actions { grid-column: 1 / -1; margin-top: 8px; }
+    button { border: 0; border-radius: 8px; background: #2457d6; color: white; padding: 12px 18px; font-size: 16px; cursor: pointer; }
+    .message { padding: 12px 14px; border-radius: 8px; background: #ecfdf3; color: #067647; margin-bottom: 16px; }
+    .errors { padding: 12px 14px; border-radius: 8px; background: #fff1f0; color: #b42318; margin-bottom: 16px; }
+    ul { margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Business data entry</h1>
+    <div class="meta">Target: <strong>{{ schema }}.{{ table }}</strong></div>
+    {% if table_names %}
+      <form method="get" action="/" style="display:flex;grid-template-columns:auto;gap:10px;margin-bottom:24px;">
+        <label for="table-selector">Business table</label>
+        <select id="table-selector" name="table" style="min-height:40px;">
+          {% for table_name in table_names %}
+            <option value="{{ table_name }}" {% if table_name == table %}selected{% endif %}>{{ table_name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Open</button>
+      </form>
+    {% endif %}
+    {% if message %}<div class="message">{{ message }}</div>{% endif %}
+    {% if errors %}
+      <div class="errors">
+        Unable to save record
+        <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    {% if fields %}
+      <form method="post" action="/submit">
+        <input type="hidden" name="table" value="{{ table }}">
+        {% for field in fields %}
+          <label for="{{ field.name }}">
+            {{ field.name }}
+            {% if not field.nullable %}<span class="required">*</span>{% endif %}
+            <small>{{ field.type }}</small>
+          </label>
+          {% if field.input_type == "checkbox" %}
+            <input id="{{ field.name }}" name="{{ field.name }}" type="checkbox"
+              {% if values and values[field.name] %}checked{% endif %}>
+          {% else %}
+            <input id="{{ field.name }}" name="{{ field.name }}" type="{{ field.input_type }}"
+              {% if not field.nullable %}required{% endif %}
+              value="{{ values[field.name] if values and values[field.name] is not none else '' }}">
+          {% endif %}
+        {% endfor %}
+        <div class="actions"><button type="submit">Validate and load</button></div>
+      </form>
+    {% endif %}
+  </main>
+</body>
+</html>

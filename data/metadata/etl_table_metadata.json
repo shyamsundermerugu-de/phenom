@@ -1,0 +1,94 @@
+[
+  {
+    "schema_name": "public",
+    "table_name": "insight",
+    "source_name": "customer_insight",
+    "load_type": "file",
+    "source_category": "file",
+    "source_subtype": "xml",
+    "source_config": {
+      "path": "./data/sample.xml",
+      "format": "xml",
+      "record_tag": "record"
+    },
+    "primary_keys": [
+      "business_id"
+    ],
+    "status": "rejected",
+    "validation_status": "validated",
+    "validation_errors": [],
+    "active": false,
+    "approved_by": "sriaktnh",
+    "rejection_reason": ""
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine",
+    "source_name": "customer_insight",
+    "load_type": "database",
+    "source_category": "database",
+    "source_subtype": "oracle",
+    "source_config": {
+      "host": "oracle.example",
+      "port": 1521,
+      "database": "source_db",
+      "user": "${DATABASE_USER}",
+      "password": "${DATABASE_PASSWORD}",
+      "query": "SELECT * FROM source_table",
+      "subtype": "oracle"
+    },
+    "primary_keys": [
+      "business_id"
+    ],
+    "status": "approved",
+    "validation_status": "validated",
+    "validation_errors": [],
+    "active": true,
+    "approved_by": "sriaktnh",
+    "approved_at": "2026-12-30T10:39:18.227451+00:00"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine_1",
+    "source_name": "customer_insight",
+    "load_type": "file",
+    "source_category": "file",
+    "source_subtype": "csv",
+    "source_config": {
+      "path": "./data/sample.csv",
+      "delimiter": ",",
+      "encoding": "utf-8-sig",
+      "format": "csv"
+    },
+    "primary_keys": [
+      "business_id"
+    ],
+    "status": "approved",
+    "validation_status": "validated",
+    "validation_errors": [],
+    "active": true,
+    "approved_by": "sriaktnh",
+    "approved_at": "2026-12-30T10:52:03.439453+00:00"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "insight_engine_stream",
+    "source_name": "stream",
+    "load_type": "streaming",
+    "source_category": "streaming",
+    "source_subtype": "aws_msk",
+    "source_config": {
+      "transport": "kafka",
+      "bootstrap_servers": "b-1.msk.example:9098",
+      "topic": "source_topic",
+      "group_id": "phenom-loader"
+    },
+    "primary_keys": [
+      "business_id"
+    ],
+    "status": "pending",
+    "validation_status": "validated",
+    "validation_errors": [],
+    "active": false
+  }
+]

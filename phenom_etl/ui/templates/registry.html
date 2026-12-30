@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central metadata registry</title>
+  <style>
+    :root { font-family: Arial, sans-serif; color: #172033; background: #f4f7fb; }
+    body { margin: 0; }
+    main { max-width: 980px; margin: 40px auto; padding: 32px; background: white; border-radius: 12px; }
+    h1, h2 { margin-top: 0; }
+    form { display: grid; grid-template-columns: 180px 1fr; gap: 12px 16px; margin-bottom: 28px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #bdc7d5; border-radius: 8px; }
+    textarea { min-height: 120px; font-family: monospace; }
+    .actions { grid-column: 1 / -1; }
+    button { border: 0; border-radius: 8px; background: #2457d6; color: white; padding: 12px 18px; }
+    .approve { background: #067647; }
+    .reject { background: #b42318; }
+    .approval-form { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 8px; margin: 0; }
+    .message { background: #ecfdf3; color: #067647; padding: 12px; margin-bottom: 16px; }
+    .errors { background: #fff1f0; color: #b42318; padding: 12px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
+    th, td { border: 1px solid #d7dde7; padding: 8px; text-align: left; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Central metadata registry</h1>
+    {% if message %}<div class="message">{{ message }}</div>{% endif %}
+    {% if errors %}
+      <div class="errors"><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+    {% endif %}
+
+    <h2>Register business table</h2>
+    <form method="post" action="/register">
+      <label>Schema</label><input name="schema_name" value="public" required>
+      <label>Table name</label><input name="table_name" placeholder="customer" required>
+      <label>Source name</label><input name="source_name" placeholder="customer_source" required>
+      <label>Data source category</label>
+      <select id="source_category" name="source_category">
+        <option value="file">File</option>
+        <option value="database">Relational databases</option>
+        <option value="streaming">Streaming</option>
+      </select>
+      <label>Source implementation</label>
+      <select id="source_subtype" name="source_subtype">
+        <option value="csv">CSV</option>
+        <option value="json">JSON</option>
+        <option value="xml">XML</option>
+        <option value="txt">TXT</option>
+        <option value="dat">DAT</option>
+      </select>
+      <input type="hidden" name="load_type" id="load_type" value="file">
+      <label>Source configuration JSON</label>
+      <textarea id="source_config" name="source_config" required>{"path":"./data/sample.csv","delimiter":",","encoding":"utf-8-sig","format":"csv"}</textarea>
+      <label>Columns JSON</label>
+      <textarea name="columns" required>[{"name":"business_id","type":"BIGINT","nullable":false},{"name":"name","type":"VARCHAR(256)","nullable":true}]</textarea>
+      <label>Primary keys</label><input name="primary_keys" placeholder="business_id" required>
+      <div class="actions"><button type="submit">Register metadata</button></div>
+    </form>
+
+    <h2>Registered metadata</h2>
+    {% if tables %}
+      <table>
+        <thead><tr><th>Schema</th><th>Table</th><th>Source</th><th>Category</th><th>Subtype</th><th>Load type</th><th>Primary keys</th><th>Validation</th><th>Status</th><th>Approval</th></tr></thead>
+        <tbody>
+          {% for table in tables %}
+            <tr>
+              <td>{{ table.schema_name }}</td>
+              <td>{{ table.table_name }}</td>
+              <td>{{ table.source_name }}</td>
+              <td>{{ table.source_category | default("file", true) }}</td>
+              <td>{{ table.source_subtype | default("", true) }}</td>
+              <td>{{ table.load_type }}</td>
+              <td>{{ table.primary_keys | join(", ") }}</td>
+              <td>
+                {{ table.validation_status }}
+                {% if table.validation_errors %}
+                  <br>{{ table.validation_errors | join("; ") }}
+                {% endif %}
+              </td>
+              <td>{{ table.status }}</td>
+              <td>
+                {% if table.status == "pending" and table.validation_status == "validated" %}
+                  <form class="approval-form" method="post" action="/approve">
+                    <input type="hidden" name="table_name" value="{{ table.table_name }}">
+                    <input name="approver" placeholder="Approver name" required>
+                    <button class="approve" type="submit">Approve</button>
+                  </form>
+                  <form class="approval-form" method="post" action="/reject">
+                    <input type="hidden" name="table_name" value="{{ table.table_name }}">
+                    <input name="approver" placeholder="Approver name" required>
+                    <input name="reason" placeholder="Rejection reason">
+                    <button class="reject" type="submit">Reject</button>
+                  </form>
+                {% elif table.status == "approved" %}
+                  Approved by {{ table.approved_by }}
+                {% elif table.status == "rejected" %}
+                  Rejected by {{ table.approved_by }}
+                {% else %}
+                  Pending approval
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <h2>Pending approval</h2>
+      {% set pending_tables = tables | selectattr("status", "equalto", "pending") | list %}
+      {% if pending_tables %}
+        {% for table in pending_tables %}
+          <form class="approval-form" method="post" action="/approve">
+            <strong>{{ table.schema_name }}.{{ table.table_name }}</strong>
+            <input type="hidden" name="table_name" value="{{ table.table_name }}">
+            <input name="approver" placeholder="Approver name" required>
+            <button class="approve" type="submit"
+              {% if table.validation_status != "validated" %}disabled{% endif %}>
+              Approve registration
+            </button>
+          </form>
+          <form class="approval-form" method="post" action="/reject">
+            <input type="hidden" name="table_name" value="{{ table.table_name }}">
+            <input name="approver" placeholder="Approver name" required>
+            <input name="reason" placeholder="Rejection reason">
+            <button class="reject" type="submit">Reject registration</button>
+          </form>
+        {% endfor %}
+      {% else %}
+        <p>No metadata registrations are waiting for approval.</p>
+      {% endif %}
+    {% else %}
+      <p>No registered tables.</p>
+    {% endif %}
+
+    {% if approved_tables %}
+      <h2>Load registered source to file</h2>
+      <form method="post" action="/load">
+        <label>Table</label>
+        <select name="table_name">
+          {% for table in approved_tables %}
+            <option value="{{ table.table_name }}">{{ table.schema_name }}.{{ table.table_name }}</option>
+          {% endfor %}
+        </select>
+        <label>Write mode</label>
+        <select name="write_mode">
+          <option value="append">Append</option>
+          <option value="replace">Replace</option>
+          <option value="upsert">Upsert by primary key</option>
+        </select>
+        <div class="actions"><button type="submit">Load to JSON Lines file</button></div>
+      </form>
+    {% endif %}
+  </main>
+  <script>
+    const category = document.getElementById("source_category");
+    const subtype = document.getElementById("source_subtype");
+    const loadType = document.getElementById("load_type");
+    const sourceConfig = document.getElementById("source_config");
+
+    const subtypeOptions = {
+      file: [
+        ["csv","CSV"], ["json","JSON"], ["xml","XML"], ["txt","TXT"], ["dat","DAT"]
+      ],
+      database: [
+        ["sqlserver","SQL Server"], ["oracle","Oracle"], ["snowflake","Snowflake"],
+        ["teradata","Teradata"], ["informatica","Informatica"]
+      ],
+      streaming: [
+        ["kafka","Kafka"], ["aws_msk","AWS MSK"], ["pubsub","Google Pub/Sub"],
+        ["flink","Apache Flink"], ["kinesis","AWS Kinesis"],
+        ["pulsar","Apache Pulsar"], ["confluent","Confluent Cloud"]
+      ]
+    };
+
+    const samples = {
+      csv: {path:"./data/sample.csv", delimiter:",", encoding:"utf-8-sig", format:"csv"},
+      json: {path:"./data/sample.json", format:"json"},
+      xml: {path:"./data/sample.xml", format:"xml", record_tag:"record"},
+      txt: {path:"./data/sample.txt", delimiter:"|", format:"txt"},
+      dat: {path:"./data/sample.dat", delimiter:"|", format:"dat"},
+      sqlserver: {host:"sqlserver.example", port:1433, database:"source_db", user:"${SQLSERVER_USER}", password:"${SQLSERVER_PASSWORD}", query:"SELECT * FROM dbo.source_table"},
+      oracle: {host:"oracle.example", port:1521, database:"source_db", user:"${DATABASE_USER}", password:"${DATABASE_PASSWORD}", query:"SELECT * FROM source_table"},
+      snowflake: {host:"account.snowflakecomputing.com", database:"source_db", query:"SELECT * FROM source_table", user:"${DATABASE_USER}", password:"${DATABASE_PASSWORD}"},
+      teradata: {host:"teradata.example", database:"source_db", query:"SELECT * FROM source_table", user:"${DATABASE_USER}", password:"${DATABASE_PASSWORD}"},
+      informatica: {host:"informatica.example", database:"source_db", query:"SELECT * FROM source_table", user:"${DATABASE_USER}", password:"${DATABASE_PASSWORD}"},
+      kafka: {transport:"kafka", bootstrap_servers:"broker1:9092,broker2:9092", topic:"source_topic", group_id:"phenom-loader", auto_offset_reset:"latest"},
+      aws_msk: {transport:"kafka", bootstrap_servers:"b-1.msk.example:9098", topic:"source_topic", group_id:"phenom-loader"},
+      pubsub: {transport:"pubsub", project_id:"${GCP_PROJECT_ID}", subscription:"source-subscription"},
+      flink: {transport:"http", url:"http://flink-gateway/source-stream", timeout_seconds:30},
+      kinesis: {transport:"kinesis", region:"${AWS_REGION}", stream_name:"source-stream"},
+      pulsar: {transport:"pulsar", service_url:"pulsar://broker:6650", topic:"source-topic"},
+      confluent: {transport:"kafka", bootstrap_servers:"pkc.example.confluent.cloud:9092", topic:"source-topic", api_key:"${KAFKA_API_KEY}", api_secret:"${KAFKA_API_SECRET}"}
+    };
+
+    function updateSubtypes() {
+      const categoryValue = category.value;
+      subtype.innerHTML = "";
+      for (const [value, label] of subtypeOptions[categoryValue]) {
+        subtype.add(new Option(label, value));
+      }
+      updateSource();
+    }
+
+    function updateSource() {
+      const value = subtype.value;
+      if (category.value === "file") {
+        loadType.value = "file";
+      } else if (category.value === "database" && value === "sqlserver") {
+        loadType.value = "sqlserver";
+      } else if (category.value === "database") {
+        loadType.value = "database";
+      } else {
+        loadType.value = "streaming";
+      }
+      sourceConfig.value = JSON.stringify(samples[value], null, 2);
+    }
+
+    category.addEventListener("change", updateSubtypes);
+    subtype.addEventListener("change", updateSource);
+  </script>
+</body>
+</html>
