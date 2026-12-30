@@ -1,0 +1,28 @@
+
+-- ==========================================
+-- PHENOM PROJECT - POWER BI DAX MEASURES
+-- ==========================================
+
+-- 1. Total Revenue
+Total Revenue =
+SUM(fact_sales[sales_amount])
+
+
+-- 2. Total Orders
+Total Orders =
+DISTINCTCOUNT(fact_sales[order_id])
+
+
+-- 3. Total Customers
+Total Customers =
+DISTINCTCOUNT(fact_sales[customer_id])
+
+
+-- 4. Total Products
+Total Products =
+DISTINCTCOUNT(fact_sales[product_id])
+
+
+-- 5. Average Order Value
+Average Order Value =
+DIVIDE([Total Revenue], [Total Orders], 0)
