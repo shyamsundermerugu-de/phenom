@@ -1,0 +1,27 @@
+test_concurrent_decisions (test_registry.Tests.test_concurrent_decisions) ... ok
+test_cross_team_denied (test_registry.Tests.test_cross_team_denied) ... ok
+test_extension_dispatch (test_registry.Tests.test_extension_dispatch) ... ok
+test_graph_approved (test_registry.Tests.test_graph_approved) ... ok
+test_maker_checker (test_registry.Tests.test_maker_checker) ... ok
+test_new_handler_requires_trusted_manifest (test_registry.Tests.test_new_handler_requires_trusted_manifest) ... ok
+test_new_pipeline_release_pins_new_freshness (test_registry.Tests.test_new_pipeline_release_pins_new_freshness) ... ok
+test_new_rule_type_registration (test_registry.Tests.test_new_rule_type_registration) ... ok
+test_new_source_type_registration (test_registry.Tests.test_new_source_type_registration) ... ok
+test_no_external_schema_refs (test_registry.Tests.test_no_external_schema_refs) ... ok
+test_nonplatform_type_denied (test_registry.Tests.test_nonplatform_type_denied) ... ok
+test_payload_immutability_after_decision (test_registry.Tests.test_payload_immutability_after_decision) ... ok
+test_release_snapshot_contains_rule_types_and_resources (test_registry.Tests.test_release_snapshot_contains_rule_types_and_resources) ... ok
+test_resource_allowlist (test_registry.Tests.test_resource_allowlist) ... ok
+test_runtime_bundle_drift (test_registry.Tests.test_runtime_bundle_drift) ... ok
+test_schema_validation (test_registry.Tests.test_schema_validation) ... ok
+test_setting_update_does_not_change_release (test_registry.Tests.test_setting_update_does_not_change_release) ... ok
+test_snapshot_tamper (test_registry.Tests.test_snapshot_tamper) ... ok
+test_submission_idempotency (test_registry.Tests.test_submission_idempotency) ... ok
+test_unapproved_ref_denied (test_registry.Tests.test_unapproved_ref_denied) ... ok
+test_unknown_handler_dispatch (test_registry.Tests.test_unknown_handler_dispatch) ... ok
+test_wrong_parent (test_registry.Tests.test_wrong_parent) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 2.757s
+
+OK
