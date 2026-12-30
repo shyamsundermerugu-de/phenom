@@ -1,6 +1,6 @@
 # Versioned metadata registry V2 — Azure Databricks / Streamlit
 
-This replaces the **architecture**, not the V1 files. It directly addresses:
+This replaces the **architecture**,  It directly addresses:
 1. Separate entries for source, destination, schema, freshness target, DQ rule and pipeline (plus executable type definitions and governed resource profiles).
 2. New source/rule types registered as versioned data with a parameter schema and a trusted versioned handler ID. No change to the registry table shape, registration service, or generic dispatcher.
 3. Every setting is immutable by content, with explicit versions and history; a pipeline release freezes all selected dependency versions and runtime handler versions. The scheduler must supply an exact approved release ID, never latest.
@@ -97,8 +97,8 @@ Templates under examples/ reference deterministic synthetic UUIDs created by the
 
 The pipeline release is not a mutable default pointer. Example:
 - Job parameter pipeline_version_id = release A (freshness v1, 60 min).
-- Approve freshness v2 (20 min). Job still uses release A.
-- Submit/approve release B referencing freshness v2. Job still uses release A.
+- Approve freshness  (20 min). Job still uses release A.
+- Submit/approve release B referencing freshness . Job still uses release A.
 - Authorized deployment operator deliberately changes the Databricks job parameter to release B and pins the corresponding runtime bundle. Subsequent runs use B. An in-flight run already holding A retains A.
 - Restart/retry same logical run_id with a different release is rejected by pipeline_run_pin. Rollback is deliberate: set job parameter back to approved release A, after checkpoint compatibility review.
 - Approving a disabled new version does not revoke older approved releases. Stop or pause deployed jobs and enforce security revocation through the resource resolver and actual UC privileges. This is intentional: silently invalidating historic releases defeats pinning, but emergency security revocation must override run permission.
