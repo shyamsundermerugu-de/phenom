@@ -1,4 +1,4 @@
-# Versioned metadata registry V2 — Azure Databricks / Streamlit
+# Versioned metadata registry — Azure Databricks / Streamlit
 
 This replaces the **architecture**,  It directly addresses:
 1. Separate entries for source, destination, schema, freshness target, DQ rule and pipeline (plus executable type definitions and governed resource profiles).
